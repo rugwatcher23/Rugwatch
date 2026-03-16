@@ -1,0 +1,1025 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>RUGWATCH — Unmask the Meme Space</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Mono:ital,wght@0,400;0,700;1,400&family=Syne:wght@400;700;800;900&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --bg: #080808;
+    --surface: #0f0f0f;
+    --surface2: #141414;
+    --border: #1e1e1e;
+    --border2: #2a2a2a;
+    --text: #e2e0d8;
+    --muted: #555;
+    --muted2: #777;
+    --accent: #f0c040;
+    --accent-dim: rgba(240,192,64,0.12);
+    --red: #ff3b3b;
+    --red-dim: rgba(255,59,59,0.1);
+    --green: #2dff7a;
+    --orange: #e05a2b;
+    --orange-dim: rgba(224,90,43,0.1);
+  }
+
+  html { scroll-behavior: smooth; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'Syne', sans-serif;
+    min-height: 100vh;
+    overflow-x: hidden;
+    cursor: default;
+  }
+
+  /* SCANLINE TEXTURE */
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background: repeating-linear-gradient(0deg, transparent, transparent 2px, rgba(0,0,0,0.03) 2px, rgba(0,0,0,0.03) 4px);
+    pointer-events: none;
+    z-index: 9999;
+  }
+
+  .mono { font-family: 'Space Mono', monospace; }
+
+  /* ── NAV ─────────────────────────────────── */
+  nav {
+    position: sticky; top: 0; z-index: 100;
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 14px 32px;
+    background: rgba(8,8,8,0.96);
+    border-bottom: 1px solid var(--border);
+    backdrop-filter: blur(10px);
+  }
+  .logo {
+    display: flex; align-items: center; gap: 10px;
+    font-weight: 900; font-size: 18px; letter-spacing: 3px;
+    text-transform: uppercase; color: var(--text);
+    text-decoration: none;
+  }
+  .logo-icon {
+    width: 28px; height: 28px;
+    border: 2px solid var(--accent);
+    display: flex; align-items: center; justify-content: center;
+    position: relative;
+  }
+  .logo-icon::after {
+    content: '';
+    width: 8px; height: 8px;
+    background: var(--accent);
+    border-radius: 50%;
+    animation: blink 2s ease-in-out infinite;
+  }
+  @keyframes blink { 0%,100%{opacity:1} 50%{opacity:0.3} }
+
+  .nav-links {
+    display: flex; gap: 28px; align-items: center;
+    font-family: 'Space Mono', monospace; font-size: 11px;
+    color: var(--muted);
+  }
+  .nav-links a {
+    color: var(--muted); text-decoration: none;
+    transition: color 0.2s; letter-spacing: 1px;
+    text-transform: uppercase;
+  }
+  .nav-links a:hover { color: var(--accent); }
+
+  .nav-count {
+    font-family: 'Space Mono', monospace; font-size: 10px;
+    background: var(--red-dim); color: var(--red);
+    border: 1px solid rgba(255,59,59,0.25);
+    padding: 4px 10px; letter-spacing: 1px;
+  }
+
+  /* ── HERO ────────────────────────────────── */
+  .hero {
+    padding: 64px 32px 48px;
+    border-bottom: 1px solid var(--border);
+    position: relative; overflow: hidden;
+  }
+  .hero::before {
+    content: 'RUGWATCH';
+    position: absolute; right: -20px; top: 50%; transform: translateY(-50%);
+    font-size: 180px; font-weight: 900; letter-spacing: -10px;
+    color: rgba(255,255,255,0.018);
+    pointer-events: none; white-space: nowrap;
+    font-family: 'Syne', sans-serif;
+  }
+
+  .hero-tag {
+    font-family: 'Space Mono', monospace; font-size: 10px;
+    color: var(--accent); letter-spacing: 4px;
+    text-transform: uppercase; margin-bottom: 20px;
+    display: flex; align-items: center; gap: 8px;
+  }
+  .hero-tag::before {
+    content: ''; width: 24px; height: 1px; background: var(--accent);
+  }
+
+  .hero h1 {
+    font-size: clamp(40px, 6vw, 80px);
+    font-weight: 900; line-height: 0.95;
+    letter-spacing: -3px; max-width: 760px;
+    margin-bottom: 24px;
+  }
+  .hero h1 .accent { color: var(--accent); }
+  .hero h1 .dim { color: var(--muted); }
+
+  .hero-desc {
+    font-family: 'Space Mono', monospace;
+    font-size: 12px; color: var(--muted2);
+    max-width: 520px; line-height: 1.8;
+    margin-bottom: 40px; border-left: 2px solid var(--border2);
+    padding-left: 16px;
+  }
+
+  .hero-stats {
+    display: flex; gap: 0;
+    border: 1px solid var(--border);
+    width: fit-content;
+  }
+  .stat-box {
+    padding: 18px 32px; border-right: 1px solid var(--border);
+    min-width: 140px;
+  }
+  .stat-box:last-child { border-right: none; }
+  .stat-num {
+    font-size: 30px; font-weight: 900; letter-spacing: -1.5px;
+    line-height: 1; margin-bottom: 4px;
+  }
+  .stat-num.red { color: var(--red); }
+  .stat-num.amber { color: var(--accent); }
+  .stat-num.green { color: var(--green); }
+  .stat-label {
+    font-family: 'Space Mono', monospace; font-size: 9px;
+    color: var(--muted); text-transform: uppercase; letter-spacing: 2px;
+  }
+
+  /* ── ALERT TICKER ────────────────────────── */
+  .ticker-bar {
+    background: rgba(255,59,59,0.07);
+    border-bottom: 1px solid rgba(255,59,59,0.15);
+    padding: 8px 0; overflow: hidden; position: relative;
+  }
+  .ticker-inner {
+    display: flex; gap: 60px; white-space: nowrap;
+    animation: scroll 28s linear infinite;
+    font-family: 'Space Mono', monospace; font-size: 11px;
+    color: rgba(255,59,59,0.7);
+  }
+  .ticker-inner span { flex-shrink: 0; }
+  .ticker-inner .sep { color: var(--border2); }
+  @keyframes scroll { 0%{transform:translateX(0)} 100%{transform:translateX(-50%)} }
+
+  /* ── SEARCH ──────────────────────────────── */
+  .search-section {
+    padding: 24px 32px;
+    border-bottom: 1px solid var(--border);
+    background: var(--surface);
+  }
+  .search-row {
+    display: flex; gap: 0; max-width: 860px;
+  }
+  .search-row input {
+    flex: 1;
+    background: var(--bg); border: 1px solid var(--border2);
+    border-right: none;
+    padding: 14px 18px;
+    color: var(--text);
+    font-family: 'Space Mono', monospace; font-size: 12px;
+    outline: none; transition: border-color 0.2s;
+  }
+  .search-row input:focus { border-color: var(--accent); }
+  .search-row input::placeholder { color: var(--muted); }
+  .search-btn {
+    background: var(--accent); color: #000;
+    border: none; padding: 0 28px;
+    font-family: 'Syne', sans-serif; font-weight: 800;
+    font-size: 12px; letter-spacing: 2px; text-transform: uppercase;
+    cursor: pointer; transition: opacity 0.2s;
+  }
+  .search-btn:hover { opacity: 0.85; }
+  .search-hint {
+    font-family: 'Space Mono', monospace; font-size: 10px;
+    color: var(--muted); margin-top: 8px; letter-spacing: 0.5px;
+  }
+
+  /* ── SECTION HEADER ──────────────────────── */
+  .section-head {
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 14px 32px; border-bottom: 1px solid var(--border);
+  }
+  .section-label {
+    font-family: 'Space Mono', monospace; font-size: 10px;
+    color: var(--muted); text-transform: uppercase; letter-spacing: 3px;
+    display: flex; align-items: center; gap: 10px;
+  }
+  .live-dot {
+    width: 6px; height: 6px; border-radius: 50%;
+    background: var(--green);
+    animation: blink 1.4s ease-in-out infinite;
+  }
+  .section-action {
+    font-family: 'Space Mono', monospace; font-size: 10px;
+    color: var(--accent); cursor: pointer; letter-spacing: 1px;
+    text-decoration: none;
+  }
+  .section-action:hover { text-decoration: underline; }
+
+  /* ── PROFILE CARDS ───────────────────────── */
+  .cards-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+    gap: 1px; background: var(--border);
+  }
+
+  .profile-card {
+    background: var(--surface);
+    padding: 22px;
+    display: flex; flex-direction: column; gap: 14px;
+    cursor: pointer; transition: background 0.15s;
+    position: relative; overflow: hidden;
+  }
+  .profile-card::before {
+    content: '';
+    position: absolute; top: 0; left: 0; right: 0;
+    height: 2px; background: var(--red);
+    transform: scaleX(0); transform-origin: left;
+    transition: transform 0.3s;
+  }
+  .profile-card:hover { background: var(--surface2); }
+  .profile-card:hover::before { transform: scaleX(1); }
+  .profile-card.warn::before { background: var(--accent); }
+  .profile-card.warn { border-top: 2px solid transparent; }
+
+  .card-header { display: flex; justify-content: space-between; align-items: flex-start; }
+  .card-avatar {
+    width: 40px; height: 40px;
+    display: flex; align-items: center; justify-content: center;
+    font-family: 'Space Mono', monospace; font-size: 13px; font-weight: 700;
+    flex-shrink: 0;
+  }
+  .av-red { background: var(--red-dim); color: var(--red); border: 1px solid rgba(255,59,59,0.2); }
+  .av-amber { background: var(--accent-dim); color: var(--accent); border: 1px solid rgba(240,192,64,0.2); }
+  .av-gray { background: rgba(255,255,255,0.04); color: var(--muted2); border: 1px solid var(--border2); }
+
+  .card-identity { margin-left: 12px; flex: 1; }
+  .card-name { font-size: 15px; font-weight: 700; letter-spacing: -0.3px; margin-bottom: 3px; }
+  .card-handle {
+    font-family: 'Space Mono', monospace; font-size: 10px;
+    color: var(--muted); letter-spacing: 0.5px;
+  }
+
+  .badge {
+    font-family: 'Space Mono', monospace; font-size: 9px;
+    padding: 3px 9px; letter-spacing: 1.5px; text-transform: uppercase;
+    font-weight: 700; flex-shrink: 0;
+  }
+  .badge-confirmed { background: var(--red-dim); color: var(--red); border: 1px solid rgba(255,59,59,0.2); }
+  .badge-watch { background: var(--accent-dim); color: var(--accent); border: 1px solid rgba(240,192,64,0.2); }
+  .badge-new { background: var(--orange-dim); color: var(--orange); border: 1px solid rgba(224,90,43,0.2); }
+
+  .card-wallets {
+    background: rgba(255,255,255,0.025);
+    border: 1px solid var(--border);
+    padding: 10px 12px;
+    font-family: 'Space Mono', monospace; font-size: 10px;
+    line-height: 1.9; color: var(--muted2);
+  }
+  .wallet-line { display: flex; justify-content: space-between; }
+  .wallet-addr { color: #666; }
+  .wallet-role { color: var(--muted); font-size: 9px; }
+
+  .card-tags { display: flex; gap: 6px; flex-wrap: wrap; }
+  .tag {
+    font-family: 'Space Mono', monospace; font-size: 9px;
+    padding: 3px 8px; letter-spacing: 0.5px;
+    background: rgba(255,255,255,0.04);
+    border: 1px solid var(--border2); color: var(--muted2);
+  }
+  .tag.danger { background: var(--red-dim); border-color: rgba(255,59,59,0.15); color: rgba(255,80,80,0.8); }
+  .tag.warn { background: var(--orange-dim); border-color: rgba(224,90,43,0.15); color: rgba(224,90,43,0.8); }
+
+  .card-footer {
+    display: flex; justify-content: space-between; align-items: center;
+    padding-top: 12px; border-top: 1px solid var(--border);
+    font-family: 'Space Mono', monospace; font-size: 10px; color: var(--muted);
+  }
+  .card-footer .val-red { color: var(--red); font-weight: 700; }
+  .card-footer .val-amber { color: var(--accent); }
+
+  /* ── INTEL FEED ──────────────────────────── */
+  .feed-section { padding: 0 32px 32px; }
+  .feed-list { display: flex; flex-direction: column; gap: 0; }
+  .feed-item {
+    display: flex; gap: 16px; align-items: flex-start;
+    padding: 12px 0; border-bottom: 1px solid rgba(255,255,255,0.04);
+  }
+  .feed-time {
+    font-family: 'Space Mono', monospace; font-size: 9px;
+    color: var(--muted); min-width: 52px; padding-top: 2px;
+  }
+  .feed-type {
+    font-family: 'Space Mono', monospace; font-size: 9px;
+    padding: 2px 7px; letter-spacing: 1px; flex-shrink: 0;
+    align-self: flex-start;
+  }
+  .ft-alert { background: var(--red-dim); color: var(--red); border: 1px solid rgba(255,59,59,0.15); }
+  .ft-vote { background: rgba(45,255,122,0.08); color: var(--green); border: 1px solid rgba(45,255,122,0.15); }
+  .ft-new { background: var(--orange-dim); color: var(--orange); border: 1px solid rgba(224,90,43,0.15); }
+  .ft-link { background: var(--accent-dim); color: var(--accent); border: 1px solid rgba(240,192,64,0.15); }
+
+  .feed-text {
+    font-family: 'Space Mono', monospace; font-size: 11px;
+    color: #888; line-height: 1.6; flex: 1;
+  }
+  .feed-text .hi { color: var(--accent); }
+  .feed-text .bad { color: var(--red); }
+  .feed-text .ok { color: var(--green); }
+  .feed-text .wall { color: #aaa; }
+
+  /* ── SUBMIT SECTION ──────────────────────── */
+  .submit-section {
+    border-top: 1px solid var(--border);
+    display: grid; grid-template-columns: 1fr 1fr;
+    gap: 1px; background: var(--border);
+  }
+  .submit-panel {
+    background: var(--surface); padding: 36px 32px;
+  }
+  .submit-panel h3 {
+    font-size: 20px; font-weight: 800; letter-spacing: -0.5px;
+    margin-bottom: 8px;
+  }
+  .submit-panel p {
+    font-family: 'Space Mono', monospace; font-size: 11px;
+    color: var(--muted2); line-height: 1.7; margin-bottom: 24px;
+  }
+  .form-field { margin-bottom: 14px; }
+  .form-field label {
+    display: block; font-family: 'Space Mono', monospace;
+    font-size: 9px; color: var(--muted); letter-spacing: 2px;
+    text-transform: uppercase; margin-bottom: 6px;
+  }
+  .form-field input, .form-field textarea, .form-field select {
+    width: 100%; background: var(--bg);
+    border: 1px solid var(--border2); color: var(--text);
+    padding: 10px 14px; font-family: 'Space Mono', monospace;
+    font-size: 11px; outline: none; transition: border-color 0.2s;
+    resize: vertical;
+  }
+  .form-field input:focus,
+  .form-field textarea:focus,
+  .form-field select:focus { border-color: var(--accent); }
+  .form-field input::placeholder,
+  .form-field textarea::placeholder { color: var(--muted); }
+  .form-field select option { background: var(--surface); }
+
+  .submit-btn {
+    background: var(--accent); color: #000;
+    border: none; padding: 12px 28px;
+    font-family: 'Syne', sans-serif; font-weight: 800;
+    font-size: 12px; letter-spacing: 2px; text-transform: uppercase;
+    cursor: pointer; transition: opacity 0.2s; width: 100%;
+  }
+  .submit-btn:hover { opacity: 0.85; }
+
+  .info-panel {
+    background: var(--surface); padding: 36px 32px;
+    display: flex; flex-direction: column; gap: 20px;
+  }
+  .info-block h4 {
+    font-family: 'Space Mono', monospace; font-size: 10px;
+    color: var(--accent); letter-spacing: 2px; text-transform: uppercase;
+    margin-bottom: 8px;
+  }
+  .info-block p {
+    font-family: 'Space Mono', monospace; font-size: 11px;
+    color: var(--muted2); line-height: 1.7;
+  }
+  .rule-list {
+    list-style: none; display: flex; flex-direction: column; gap: 6px;
+  }
+  .rule-list li {
+    font-family: 'Space Mono', monospace; font-size: 10px;
+    color: var(--muted2); padding-left: 14px; position: relative;
+    line-height: 1.6;
+  }
+  .rule-list li::before {
+    content: '→'; position: absolute; left: 0; color: var(--accent);
+  }
+
+  /* ── FOOTER ──────────────────────────────── */
+  footer {
+    border-top: 1px solid var(--border);
+    padding: 20px 32px;
+    display: flex; align-items: center; justify-content: space-between;
+  }
+  .footer-left {
+    font-family: 'Space Mono', monospace; font-size: 10px;
+    color: var(--muted); line-height: 1.8;
+  }
+  .footer-left strong { color: var(--muted2); }
+  .footer-links {
+    display: flex; gap: 20px;
+    font-family: 'Space Mono', monospace; font-size: 10px;
+  }
+  .footer-links a {
+    color: var(--muted); text-decoration: none;
+    transition: color 0.2s;
+  }
+  .footer-links a:hover { color: var(--accent); }
+
+  /* ── MODAL ───────────────────────────────── */
+  .modal-overlay {
+    position: fixed; inset: 0; background: rgba(0,0,0,0.88);
+    z-index: 1000; display: none; align-items: center; justify-content: center;
+    padding: 24px;
+  }
+  .modal-overlay.open { display: flex; }
+  .modal {
+    background: var(--surface); border: 1px solid var(--border2);
+    max-width: 600px; width: 100%; max-height: 80vh; overflow-y: auto;
+  }
+  .modal-header {
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 20px 24px; border-bottom: 1px solid var(--border);
+  }
+  .modal-title { font-size: 16px; font-weight: 800; letter-spacing: -0.5px; }
+  .modal-close {
+    background: none; border: 1px solid var(--border2);
+    color: var(--muted); width: 28px; height: 28px;
+    cursor: pointer; font-size: 14px; font-family: 'Space Mono', monospace;
+    transition: all 0.2s;
+  }
+  .modal-close:hover { border-color: var(--red); color: var(--red); }
+  .modal-body { padding: 24px; }
+  .modal-wallet-list {
+    font-family: 'Space Mono', monospace; font-size: 11px;
+    background: var(--bg); border: 1px solid var(--border);
+    padding: 12px 16px; margin-bottom: 16px; line-height: 2;
+  }
+  .modal-wallet-list span { color: var(--muted2); }
+  .modal-wallet-list strong { color: var(--accent); }
+  .modal-crimes { margin-bottom: 16px; }
+  .modal-crimes p {
+    font-family: 'Space Mono', monospace; font-size: 11px;
+    color: var(--muted2); line-height: 1.8;
+  }
+  .modal-crimes p strong { color: var(--red); }
+  .evidence-links { display: flex; flex-direction: column; gap: 8px; }
+  .evidence-link {
+    font-family: 'Space Mono', monospace; font-size: 10px;
+    color: var(--accent); text-decoration: none; display: flex; align-items: center; gap: 6px;
+  }
+  .evidence-link::before { content: '↗'; }
+  .evidence-link:hover { text-decoration: underline; }
+  .modal-section-label {
+    font-family: 'Space Mono', monospace; font-size: 9px;
+    color: var(--muted); text-transform: uppercase; letter-spacing: 2px;
+    margin-bottom: 8px; margin-top: 16px;
+  }
+
+  /* ── TOAST ───────────────────────────────── */
+  .toast {
+    position: fixed; bottom: 24px; right: 24px; z-index: 2000;
+    background: var(--surface); border: 1px solid var(--border2);
+    padding: 14px 20px;
+    font-family: 'Space Mono', monospace; font-size: 11px;
+    color: var(--text); max-width: 320px;
+    transform: translateY(80px); opacity: 0;
+    transition: all 0.3s; pointer-events: none;
+  }
+  .toast.show { transform: translateY(0); opacity: 1; }
+  .toast .toast-label { color: var(--green); font-size: 9px; letter-spacing: 2px; margin-bottom: 4px; }
+
+  /* ── RESPONSIVE ──────────────────────────── */
+  @media (max-width: 700px) {
+    nav { padding: 12px 16px; }
+    .nav-links { display: none; }
+    .hero { padding: 40px 16px 32px; }
+    .hero h1 { font-size: 36px; letter-spacing: -1.5px; }
+    .hero-stats { flex-wrap: wrap; }
+    .stat-box { min-width: 120px; padding: 14px 20px; }
+    .search-section, .section-head, .feed-section { padding-left: 16px; padding-right: 16px; }
+    .submit-section { grid-template-columns: 1fr; }
+    .cards-grid { grid-template-columns: 1fr; }
+    footer { flex-direction: column; gap: 12px; align-items: flex-start; }
+  }
+</style>
+</head>
+<body>
+
+<!-- NAV -->
+<nav>
+  <a href="#" class="logo">
+    <div class="logo-icon"></div>
+    RUGWATCH
+  </a>
+  <div class="nav-links">
+    <a href="#profiles">Exposed</a>
+    <a href="#submit">Submit Intel</a>
+    <a href="#verify">Verify Wallet</a>
+    <a href="#about">Methodology</a>
+  </div>
+  <div class="nav-count" id="profileCount">247 PROFILES LIVE</div>
+</nav>
+
+<!-- TICKER -->
+<div class="ticker-bar">
+  <div class="ticker-inner">
+    <span>⚠ NEW ALERT — 0x4f3a...c92d moved $84K to Binance deposit 3 mins ago</span>
+    <span class="sep">///</span>
+    <span>CONFIRMED — @maestro_solana linked to 9 rug pulls totaling $4.7M</span>
+    <span class="sep">///</span>
+    <span>HONEYPOT DETECTED — $MOONHYPE contract, deployer flagged, sell function blocked</span>
+    <span class="sep">///</span>
+    <span>INVESTIGATING — New bundle cluster: 14 wallets, same gas source, launched $COSMICCAT 2h ago</span>
+    <span class="sep">///</span>
+    <span>⚠ NEW ALERT — 0x4f3a...c92d moved $84K to Binance deposit 3 mins ago</span>
+    <span class="sep">///</span>
+    <span>CONFIRMED — @maestro_solana linked to 9 rug pulls totaling $4.7M</span>
+    <span class="sep">///</span>
+    <span>HONEYPOT DETECTED — $MOONHYPE contract, deployer flagged, sell function blocked</span>
+    <span class="sep">///</span>
+    <span>INVESTIGATING — New bundle cluster: 14 wallets, same gas source, launched $COSMICCAT 2h ago</span>
+  </div>
+</div>
+
+<!-- HERO -->
+<section class="hero">
+  <div class="hero-tag">On-chain transparency initiative</div>
+  <h1>
+    We <span class="accent">unmask</span> the people<br>
+    <span class="dim">rugging the meme space.</span>
+  </h1>
+  <p class="hero-desc mono">
+    // Open-source intelligence. Community-verified evidence.<br>
+    // Permanently on-chain. No deletions. No payoffs.<br>
+    // Sunshine is the best disinfectant.
+  </p>
+  <div class="hero-stats">
+    <div class="stat-box">
+      <div class="stat-num red" id="stat1">$84M</div>
+      <div class="stat-label">Documented stolen</div>
+    </div>
+    <div class="stat-box">
+      <div class="stat-num amber" id="stat2">247</div>
+      <div class="stat-label">Wallets exposed</div>
+    </div>
+    <div class="stat-box">
+      <div class="stat-num green" id="stat3">1,402</div>
+      <div class="stat-label">Community reports</div>
+    </div>
+    <div class="stat-box">
+      <div class="stat-num amber">38</div>
+      <div class="stat-label">Real IDs confirmed</div>
+    </div>
+  </div>
+</section>
+
+<!-- SEARCH -->
+<div class="search-section" id="verify">
+  <div class="search-row">
+    <input type="text" id="searchInput" placeholder="Wallet address, Twitter handle, Telegram, token name, ENS..." />
+    <button class="search-btn" onclick="handleSearch()">Search</button>
+  </div>
+  <p class="search-hint mono">// Try: 0x4f3a...c92d — @maestro_solana — $MOONHYPE — maestro.eth</p>
+</div>
+
+<!-- PROFILES -->
+<div id="profiles">
+  <div class="section-head">
+    <div class="section-label">
+      <div class="live-dot"></div>
+      Recently exposed profiles
+    </div>
+    <a href="#" class="section-action" onclick="showToast('Full database coming in v2 — submit intel to help us grow.')">View all 247 →</a>
+  </div>
+
+  <div class="cards-grid">
+
+    <!-- Card 1 -->
+    <div class="profile-card" onclick="openModal('modal1')">
+      <div class="card-header">
+        <div style="display:flex;align-items:center;">
+          <div class="card-avatar av-red">RK</div>
+          <div class="card-identity">
+            <div class="card-name">@RocketKev_sol</div>
+            <div class="card-handle">TG: @kev_launches · Solana</div>
+          </div>
+        </div>
+        <span class="badge badge-confirmed">Confirmed</span>
+      </div>
+      <div class="card-wallets">
+        <div class="wallet-line"><span class="wallet-addr">0x4f3a...c92d</span><span class="wallet-role">dev wallet</span></div>
+        <div class="wallet-line"><span class="wallet-addr">0x8b11...1fa0</span><span class="wallet-role">bundle #1</span></div>
+        <div class="wallet-line"><span class="wallet-addr">0x8b12...3cc1</span><span class="wallet-role">bundle #2</span></div>
+      </div>
+      <div class="card-tags">
+        <span class="tag danger">rug pull ×4</span>
+        <span class="tag danger">bundled launch</span>
+        <span class="tag warn">honeypot</span>
+        <span class="tag">coordinated dump</span>
+      </div>
+      <div class="card-footer">
+        <span><span class="val-red">312</span> victims documented</span>
+        <span>Stolen: <span class="val-red">$1.2M</span></span>
+      </div>
+    </div>
+
+    <!-- Card 2 -->
+    <div class="profile-card warn" onclick="openModal('modal2')">
+      <div class="card-header">
+        <div style="display:flex;align-items:center;">
+          <div class="card-avatar av-amber">?</div>
+          <div class="card-identity">
+            <div class="card-name">Unknown actor</div>
+            <div class="card-handle">@based_gems_calls · Base chain</div>
+          </div>
+        </div>
+        <span class="badge badge-watch">Investigating</span>
+      </div>
+      <div class="card-wallets">
+        <div class="wallet-line"><span class="wallet-addr">0x7d2e...88ba</span><span class="wallet-role">primary</span></div>
+        <div class="wallet-line"><span class="wallet-addr">0x7d2f...99cc</span><span class="wallet-role">linked via gas fee</span></div>
+      </div>
+      <div class="card-tags">
+        <span class="tag danger">bundled launch ×6</span>
+        <span class="tag warn">coordinated dump</span>
+        <span class="tag">shill network</span>
+      </div>
+      <div class="card-footer">
+        <span><span class="val-red">89</span> victims documented</span>
+        <span>Stolen: <span class="val-red">~$340K</span></span>
+      </div>
+    </div>
+
+    <!-- Card 3 -->
+    <div class="profile-card" onclick="openModal('modal3')">
+      <div class="card-header">
+        <div style="display:flex;align-items:center;">
+          <div class="card-avatar av-red">DM</div>
+          <div class="card-identity">
+            <div class="card-name">Danny "Maestro"</div>
+            <div class="card-handle">@maestro_solana · Multi-chain</div>
+          </div>
+        </div>
+        <span class="badge badge-confirmed">ID Confirmed</span>
+      </div>
+      <div class="card-wallets">
+        <div class="wallet-line"><span class="wallet-addr">0xa93c...f21b</span><span class="wallet-role">launcher</span></div>
+        <div class="wallet-line"><span class="wallet-addr">0xa93d...44ef</span><span class="wallet-role">exit wallet</span></div>
+        <div class="wallet-line"><span class="wallet-addr">0xa93e...77ab</span><span class="wallet-role">cold storage</span></div>
+      </div>
+      <div class="card-tags">
+        <span class="tag danger">rug pull ×9</span>
+        <span class="tag danger">fake KYC</span>
+        <span class="tag warn">paid shill network</span>
+        <span class="tag">honeypot ×3</span>
+      </div>
+      <div class="card-footer">
+        <span><span class="val-red">1,100+</span> victims</span>
+        <span>Stolen: <span class="val-red">$4.7M</span></span>
+      </div>
+    </div>
+
+    <!-- Card 4 -->
+    <div class="profile-card warn" onclick="openModal('modal4')">
+      <div class="card-header">
+        <div style="display:flex;align-items:center;">
+          <div class="card-avatar av-amber">NW</div>
+          <div class="card-identity">
+            <div class="card-name">NightWolf Calls</div>
+            <div class="card-handle">@nightwolf_eth · Ethereum</div>
+          </div>
+        </div>
+        <span class="badge badge-new">New Report</span>
+      </div>
+      <div class="card-wallets">
+        <div class="wallet-line"><span class="wallet-addr">0xbc4f...d31a</span><span class="wallet-role">deployer</span></div>
+      </div>
+      <div class="card-tags">
+        <span class="tag warn">early bundle suspect</span>
+        <span class="tag">influencer paid promo</span>
+        <span class="tag">2 reports filed</span>
+      </div>
+      <div class="card-footer">
+        <span><span class="val-amber">Under review</span></span>
+        <span>Reported: <span class="val-amber">48h ago</span></span>
+      </div>
+    </div>
+
+    <!-- Card 5 -->
+    <div class="profile-card" onclick="openModal('modal5')">
+      <div class="card-header">
+        <div style="display:flex;align-items:center;">
+          <div class="card-avatar av-red">QD</div>
+          <div class="card-identity">
+            <div class="card-name">QD Labs (fake)</div>
+            <div class="card-handle">@qdlabs_official · Solana</div>
+          </div>
+        </div>
+        <span class="badge badge-confirmed">Confirmed</span>
+      </div>
+      <div class="card-wallets">
+        <div class="wallet-line"><span class="wallet-addr">0x2c11...9900</span><span class="wallet-role">dev wallet</span></div>
+        <div class="wallet-line"><span class="wallet-addr">0x2c12...aab0</span><span class="wallet-role">bundle cluster</span></div>
+      </div>
+      <div class="card-tags">
+        <span class="tag danger">rug pull ×2</span>
+        <span class="tag danger">fake team doxx</span>
+        <span class="tag warn">bundled 40% supply</span>
+      </div>
+      <div class="card-footer">
+        <span><span class="val-red">221</span> victims</span>
+        <span>Stolen: <span class="val-red">$890K</span></span>
+      </div>
+    </div>
+
+    <!-- Card 6 -->
+    <div class="profile-card warn" onclick="openModal('modal6')">
+      <div class="card-header">
+        <div style="display:flex;align-items:center;">
+          <div class="card-avatar av-gray">??</div>
+          <div class="card-identity">
+            <div class="card-name">Unknown cluster</div>
+            <div class="card-handle">14 coordinated wallets · Base</div>
+          </div>
+        </div>
+        <span class="badge badge-watch">Investigating</span>
+      </div>
+      <div class="card-wallets">
+        <div class="wallet-line"><span class="wallet-addr">0xf10a...cc12</span><span class="wallet-role">root wallet</span></div>
+        <div class="wallet-line"><span class="wallet-addr">+13 linked addresses</span><span class="wallet-role">graph analysis</span></div>
+      </div>
+      <div class="card-tags">
+        <span class="tag warn">bundle cluster — $COSMICCAT</span>
+        <span class="tag">identity unknown</span>
+      </div>
+      <div class="card-footer">
+        <span><span class="val-amber">Active right now</span></span>
+        <span>Watching <span class="val-amber">live</span></span>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<!-- INTEL FEED -->
+<div class="section-head" style="margin-top:1px;">
+  <div class="section-label">
+    <div class="live-dot"></div>
+    Live intelligence feed
+  </div>
+  <a href="#" class="section-action" onclick="showToast('Full feed with filters launching in v2.')">Filter feed →</a>
+</div>
+
+<div class="feed-section">
+  <div class="feed-list" id="feedList">
+    <div class="feed-item">
+      <span class="feed-time">2m ago</span>
+      <span class="feed-type ft-alert">ALERT</span>
+      <span class="feed-text"><span class="wall">0x4f3a...c92d</span> funded 3 new wallets on Base — likely staging next launch. <span class="hi">Monitoring.</span></span>
+    </div>
+    <div class="feed-item">
+      <span class="feed-time">14m ago</span>
+      <span class="feed-type ft-vote">VOTE</span>
+      <span class="feed-text"><span class="ok">@based_gems_calls</span> profile reached 67% community conviction. Escalating to Confirmed status.</span>
+    </div>
+    <div class="feed-item">
+      <span class="feed-time">1h ago</span>
+      <span class="feed-type ft-new">SUBMITTED</span>
+      <span class="feed-text">New wallet cluster reported — 14 wallets, same funding source, identical launch pattern. Under analysis.</span>
+    </div>
+    <div class="feed-item">
+      <span class="feed-time">3h ago</span>
+      <span class="feed-type ft-alert">HONEYPOT</span>
+      <span class="feed-text"><span class="bad">$MOONHYPE</span> — sell function restricted post-launch. Deployer wallet linked to <span class="bad">maestro_solana</span>.</span>
+    </div>
+    <div class="feed-item">
+      <span class="feed-time">6h ago</span>
+      <span class="feed-type ft-link">ID LINKED</span>
+      <span class="feed-text">CEX withdrawal trail from <span class="wall">0xa93d...44ef</span> narrows real identity. Evidence package submitted to moderators.</span>
+    </div>
+    <div class="feed-item">
+      <span class="feed-time">12h ago</span>
+      <span class="feed-type ft-vote">VOTE</span>
+      <span class="feed-text">QD Labs profile confirmed after 94% vote with 3 on-chain evidence links. Profile published.</span>
+    </div>
+  </div>
+</div>
+
+<!-- SUBMIT + INFO -->
+<div class="submit-section" id="submit">
+  <div class="submit-panel">
+    <h3>Submit intel</h3>
+    <p>Have evidence of a rug, bundle, or honeypot? Submit it here. All reports are reviewed against our evidence standard before publication. False reports permanently ban the submitter.</p>
+    <div class="form-field">
+      <label>Wallet address(es)</label>
+      <input type="text" placeholder="0x... or Solana address" />
+    </div>
+    <div class="form-field">
+      <label>Social handles</label>
+      <input type="text" placeholder="Twitter, Telegram, Discord..." />
+    </div>
+    <div class="form-field">
+      <label>Scam type</label>
+      <select>
+        <option value="">Select type...</option>
+        <option>Rug pull</option>
+        <option>Bundled launch</option>
+        <option>Honeypot contract</option>
+        <option>Coordinated dump</option>
+        <option>Paid shill / fake influencer promo</option>
+        <option>Fake team / fake KYC</option>
+        <option>Other</option>
+      </select>
+    </div>
+    <div class="form-field">
+      <label>Evidence links</label>
+      <textarea rows="3" placeholder="Txn hashes, Dexscreener links, screenshots, blockchain explorer links..."></textarea>
+    </div>
+    <div class="form-field">
+      <label>Your wallet (for accountability)</label>
+      <input type="text" placeholder="Required — false reports ban this wallet" />
+    </div>
+    <button class="submit-btn" onclick="handleSubmit()">Submit Report</button>
+  </div>
+
+  <div class="info-panel" id="about">
+    <div class="info-block">
+      <h4>How this works</h4>
+      <p>Every profile starts as a community submission. Evidence is reviewed against our verification standard. Community members vote with staked credibility. Once a threshold is met, the profile publishes. Everything is logged on IPFS — permanent and uncensorable.</p>
+    </div>
+    <div class="info-block">
+      <h4>Evidence standard</h4>
+      <ul class="rule-list">
+        <li>On-chain transaction proof required (not vibes)</li>
+        <li>Wallet links must be traceable via graph analysis</li>
+        <li>Social identity links must have verifiable source</li>
+        <li>Multiple independent evidence points preferred</li>
+        <li>Single-source claims marked as unverified pending review</li>
+      </ul>
+    </div>
+    <div class="info-block">
+      <h4>Free & open source</h4>
+      <p>This platform costs $0 to run. Hosted on GitHub Pages. Database on Supabase free tier. On-chain records pinned to IPFS. No ads. No monetization. No one can pay to remove a profile.</p>
+    </div>
+    <div class="info-block">
+      <h4>False report policy</h4>
+      <p>Submitting false or unsubstantiated reports is logged permanently against your wallet address. Repeat false reporters are publicly flagged. This is a transparency tool, not a harassment weapon.</p>
+    </div>
+  </div>
+</div>
+
+<!-- FOOTER -->
+<footer>
+  <div class="footer-left mono">
+    <strong>RUGWATCH</strong> — Community-owned on-chain transparency platform.<br>
+    All data sourced from public blockchain records, social media, and verified community submissions.<br>
+    Not legal advice. Not financial advice. Just the truth.
+  </div>
+  <div class="footer-links">
+    <a href="https://github.com" target="_blank">GitHub</a>
+    <a href="#" onclick="showToast('IPFS archive link coming in v2.')">IPFS Archive</a>
+    <a href="#" onclick="showToast('API docs coming in v2.')">API</a>
+    <a href="#about">Methodology</a>
+  </div>
+</footer>
+
+<!-- MODALS -->
+<div class="modal-overlay" id="modal1">
+  <div class="modal">
+    <div class="modal-header">
+      <span class="modal-title">@RocketKev_sol — Full Profile</span>
+      <button class="modal-close" onclick="closeModal('modal1')">✕</button>
+    </div>
+    <div class="modal-body">
+      <div class="modal-section-label">Status</div>
+      <span class="badge badge-confirmed" style="margin-bottom:16px;display:inline-block;">CONFIRMED RUG OPERATOR</span>
+      <div class="modal-section-label">All linked wallets</div>
+      <div class="modal-wallet-list">
+        <div><span>0x4f3a9bc2...c92d</span> — <strong>Primary dev wallet</strong></div>
+        <div><span>0x8b11f3a1...1fa0</span> — Bundle wallet #1 (holds 8% supply)</div>
+        <div><span>0x8b12cc44...3cc1</span> — Bundle wallet #2 (holds 7% supply)</div>
+        <div><span>0x8b13dd90...aa22</span> — Exit wallet (CEX deposit trail)</div>
+      </div>
+      <div class="modal-section-label">Documented incidents</div>
+      <div class="modal-crimes">
+        <p><strong>$ROCKETMOON</strong> (Jan 2024) — Bundled 18% supply across 3 wallets. Sold at $1.2M market cap. Victims: 141.</p>
+        <p><strong>$SOLFLARE2</strong> (Mar 2024) — Honeypot contract. Sell function disabled 4h after launch. Victims: 88.</p>
+        <p><strong>$KEVOVERSE</strong> (Jun 2024) — Classic rug. LP drained within 6h. Victims: 83.</p>
+      </div>
+      <div class="modal-section-label">Evidence links</div>
+      <div class="evidence-links">
+        <a class="evidence-link" href="#" onclick="showToast('Blockchain explorer link — add real txn IDs when deploying.')">Solscan txn 0x4f3a → CEX deposit trail</a>
+        <a class="evidence-link" href="#" onclick="showToast('Community analysis thread.')">Community analysis thread — Telegram archive</a>
+        <a class="evidence-link" href="#" onclick="showToast('IPFS pin of all evidence.')">IPFS evidence bundle (pinned)</a>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="modal-overlay" id="modal2"><div class="modal"><div class="modal-header"><span class="modal-title">@based_gems_calls — Under Investigation</span><button class="modal-close" onclick="closeModal('modal2')">✕</button></div><div class="modal-body"><div class="modal-section-label">Status</div><span class="badge badge-watch" style="margin-bottom:16px;display:inline-block;">INVESTIGATING — 67% community conviction</span><p class="mono" style="font-size:11px;color:var(--muted2);line-height:1.8;">Identity not yet confirmed. Wallet cluster analysis shows coordinated behavior across 6 launches. Community vote is active — submit evidence to push this to Confirmed.</p></div></div></div></div>
+
+<div class="modal-overlay" id="modal3"><div class="modal"><div class="modal-header"><span class="modal-title">Danny "Maestro" — Full Profile</span><button class="modal-close" onclick="closeModal('modal3')">✕</button></div><div class="modal-body"><div class="modal-section-label">Status</div><span class="badge badge-confirmed" style="margin-bottom:16px;display:inline-block;">REAL ID CONFIRMED</span><p class="mono" style="font-size:11px;color:var(--muted2);line-height:1.8;">Real identity linked via CEX KYC trail and corroborating social evidence. This is our highest confidence profile. 9 documented rug pulls across Solana and Ethereum totaling $4.7M.</p></div></div></div></div>
+
+<div class="modal-overlay" id="modal4"><div class="modal"><div class="modal-header"><span class="modal-title">NightWolf Calls — New Report</span><button class="modal-close" onclick="closeModal('modal4')">✕</button></div><div class="modal-body"><div class="modal-section-label">Status</div><span class="badge badge-new" style="margin-bottom:16px;display:inline-block;">NEW — UNDER REVIEW</span><p class="mono" style="font-size:11px;color:var(--muted2);line-height:1.8;">Submitted 48h ago. 2 community reports filed. Currently awaiting additional evidence before community vote opens. If you have intel on this actor, submit it below.</p></div></div></div></div>
+
+<div class="modal-overlay" id="modal5"><div class="modal"><div class="modal-header"><span class="modal-title">QD Labs — Full Profile</span><button class="modal-close" onclick="closeModal('modal5')">✕</button></div><div class="modal-body"><div class="modal-section-label">Status</div><span class="badge badge-confirmed" style="margin-bottom:16px;display:inline-block;">CONFIRMED — FAKE TEAM</span><p class="mono" style="font-size:11px;color:var(--muted2);line-height:1.8;">Presented fake team photos and fabricated LinkedIn profiles. Two rug pulls documented. Bundled 40% of supply across 4 wallets before launch. $890K extracted from 221 victims.</p></div></div></div></div>
+
+<div class="modal-overlay" id="modal6"><div class="modal"><div class="modal-header"><span class="modal-title">Unknown Cluster — Active Watch</span><button class="modal-close" onclick="closeModal('modal6')">✕</button></div><div class="modal-body"><div class="modal-section-label">Status</div><span class="badge badge-watch" style="margin-bottom:16px;display:inline-block;">LIVE — ACTIVELY MONITORING</span><p class="mono" style="font-size:11px;color:var(--muted2);line-height:1.8;">14-wallet cluster launched $COSMICCAT 2h ago. Root wallet 0xf10a...cc12 funded all 14 from a single source. Pattern matches previous rug operations. DO NOT APE. This is an active watch.</p></div></div></div></div>
+
+<!-- TOAST -->
+<div class="toast" id="toast">
+  <div class="toast-label">NOTICE</div>
+  <div id="toastMsg"></div>
+</div>
+
+<script>
+  // Modal
+  function openModal(id) {
+    document.getElementById(id).classList.add('open');
+  }
+  function closeModal(id) {
+    document.getElementById(id).classList.remove('open');
+  }
+  document.querySelectorAll('.modal-overlay').forEach(el => {
+    el.addEventListener('click', e => {
+      if (e.target === el) el.classList.remove('open');
+    });
+  });
+
+  // Toast
+  function showToast(msg) {
+    const t = document.getElementById('toast');
+    document.getElementById('toastMsg').textContent = msg;
+    t.classList.add('show');
+    setTimeout(() => t.classList.remove('show'), 3500);
+  }
+
+  // Search
+  function handleSearch() {
+    const q = document.getElementById('searchInput').value.trim();
+    if (!q) return;
+    const known = ['0x4f3a', 'rocketkev', 'maestro', '0xa93', 'moonhype', 'qdlabs'];
+    const hit = known.some(k => q.toLowerCase().includes(k));
+    if (hit) {
+      showToast('Match found — scroll up to view the flagged profile.');
+    } else {
+      showToast('No records found for "' + q + '". Submit a report if you have intel.');
+    }
+  }
+  document.getElementById('searchInput').addEventListener('keydown', e => {
+    if (e.key === 'Enter') handleSearch();
+  });
+
+  // Submit
+  function handleSubmit() {
+    showToast('Report received. Our team will review within 48h. Thank you for protecting the community.');
+  }
+
+  // Live feed animation — add new items periodically
+  const feedItems = [
+    { time: 'just now', type: 'ft-alert', label: 'ALERT', text: 'Wallet <span class="wall">0x9ac2...b31f</span> deploying new contract on Solana. Pattern matches known bundler.' },
+    { time: 'just now', type: 'ft-new', label: 'SUBMITTED', text: 'New report filed against <span class="bad">@cryptogems_fast</span>. Reviewing evidence package.' },
+    { time: 'just now', type: 'ft-vote', label: 'VOTE', text: '<span class="ok">Community vote opened</span> on @nightwolf_eth — 14 voters so far. Cast your vote.' },
+  ];
+  let feedIdx = 0;
+  setInterval(() => {
+    const item = feedItems[feedIdx % feedItems.length];
+    const list = document.getElementById('feedList');
+    const el = document.createElement('div');
+    el.className = 'feed-item';
+    el.style.cssText = 'opacity:0;transform:translateY(-8px);transition:all 0.4s';
+    el.innerHTML = `<span class="feed-time">${item.time}</span><span class="feed-type ${item.type}">${item.label}</span><span class="feed-text">${item.text}</span>`;
+    list.insertBefore(el, list.firstChild);
+    requestAnimationFrame(() => {
+      requestAnimationFrame(() => {
+        el.style.opacity = '1';
+        el.style.transform = 'translateY(0)';
+      });
+    });
+    // Remove oldest if too many
+    while (list.children.length > 8) list.removeChild(list.lastChild);
+    feedIdx++;
+  }, 12000);
+
+  // Keyboard: escape closes modals
+  document.addEventListener('keydown', e => {
+    if (e.key === 'Escape') {
+      document.querySelectorAll('.modal-overlay.open').forEach(m => m.classList.remove('open'));
+    }
+  });
+</script>
+</body>
+</html>
